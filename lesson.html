@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FairyCoding – Lesson</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body { margin:0; font-family:'Segoe UI',sans-serif; background: radial-gradient(circle at top,#000000,#0b0418); color:#fff; padding:0 20px; }
+  .stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;}
+  .stars::before{content:'';position:absolute;width:2px;height:2px;background:white;box-shadow:20px 40px white,50px 120px white,80px 200px white,120px 300px white,200px 150px white,260px 400px white,300px 80px white,350px 500px white;animation:twinkle 3s infinite alternate;}
+  .stars::after{content:'';position:absolute;width:3px;height:3px;background:white;opacity:0.8;box-shadow:40px 300px white,90px 150px white,150px 500px white,240px 200px white;animation:twinkle 4s infinite alternate;}
+  @keyframes twinkle{0%{opacity:0.3;transform:scale(1);}100%{opacity:1;transform:scale(1.3);}}
+
+  .header{ text-align:center; padding:30px 0 10px; }
+  h1{ margin:0 }
+  p#course-name{ color:#bfa6ff }
+  .container{ max-width:900px; margin:30px auto; background:rgba(255,255,255,0.05); border:1px solid #b84cff; border-radius:16px; padding:25px; }
+  .level{ color:#cdb9ff; margin-bottom:15px; }
+  .material{ margin-bottom:20px; line-height:1.6; }
+  pre{ background:#120626; padding:15px; border-radius:10px; overflow-x:auto; border:1px solid #b84cff; color:#f7ecff; }
+  .nav{ display:flex; justify-content:space-between; margin-top:30px; gap:10px; }
+  button{ padding:12px 20px; border-radius:30px; border:none; background:#b84cff; color:white; box-shadow:0 0 20px #b84cff; cursor:pointer; }
+  button.back{ background:transparent; border:1px solid #7442ff; box-shadow:none; color:#fff; }
+  .progress-summary{ margin-top:12px; color:#d6c4ff; font-weight:600; }
+  footer{ text-align:center; margin:40px 0 20px; color:#b8a4ff; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="header">
+  <h1>FairyLessons</h1>
+  <p id="course-name">Course Path</p>
+</div>
+
+<div class="container">
+  <div class="level" id="level-title">Level 1 — Materi</div>
+  <div class="material" id="material-content">Materi akan muncul di sini</div>
+  <pre id="code-example"></pre>
+
+  <div class="progress-summary" id="progress-summary"></div>
+
+  <div style="margin-top:18px;">
+    <button onclick="openPractice()">✏️ Coba di Terminal</button>
+  </div>
+
+  <div class="nav">
+    <button class="back" onclick="goBack()">⬅ Kembali</button>
+    <div>
+      <button id="prevBtn" onclick="prevLevel()">Sebelumnya</button>
+      <button id="nextBtn" onclick="nextLevel()">Level Berikutnya ➡</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 lalaaluv - FairyCoder</footer>
+
+<script>
+const TOTAL_LEVELS = 5;
+
+/* lessons per course (5 levels) */
+const lessons = {
+  html: [
+    { title:"Level 1 — H1", material:"Tag <h1> sampai <h6> digunakan untuk membuat judul dan sub-judul dalam struktur konten sebuah halaman web. Tag <h1> adalah yang paling penting (judul utama), sedangkan <h6> adalah yang paling tidak penting (sub-subjudul paling bawah). Penggunaan tag ini sangat penting untuk mempermudah pembaca memahami struktur artikel dan membantu mesin pencari memahami konten untuk keperluan SEO. Untuk soal pertama buat heading utama menggunakan <h1>.", code:`<h1>Selamat malam FairyCoder</h1>`, check:"<h1>Selamat malam FairyCoder</h1>" },
+    { title:"Level 2 — Paragraph", material:"Tambahkan paragraf dengan <p>.", code:`<p>Halo dari FairyCoding</p>`, check:"<p>" },
+    { title:"Level 3 — Image", material:"Tambahkan gambar dengan <img src=\"...\"> (src boleh kosong).", code:`<img src=\"https://via.placeholder.com/150\" alt=\"img\">`, check:"<img" },
+    { title:"Level 4 — List", material:"Buat list tak berurutan menggunakan <ul> & <li>.", code:`<ul>\n  <li>Item 1</li>\n</ul>`, check:"<ul" },
+    { title:"Level 5 — Form", material:"Buat form sederhana dengan input dan button.", code:`<form>\n  <input placeholder=\"Nama\">\n  <button>Submit</button>\n</form>`, check:"<form" }
+  ],
+  css: [
+    { title:"Level 1 — Color", material:"Ubah warna teks menggunakan properti CSS <code>color</code>.", code:`<h1 style="color: red;">Hello Fairy</h1>`, check:"color"},
+    { title:"Level 2 — Background", material:"Tambahkan warna background menggunakan <code>background-color</code>.", code:`<div style="background-color: pink; padding: 10px;">Kotak</div>`, check:"background"},
+    { 
+    title:"Level 3 — Border",
+    material:"Tambahkan border menggunakan <code>border</code>.",
+    code:`<div style="border: 2px solid purple; padding: 10px;">Box</div>`,
+    check:"border"
+  },
+
+  { 
+    title:"Level 4 — Margin & Padding",
+    material:"Gunakan <code>margin</code> dan <code>padding</code> pada elemen.",
+    code:`<div style="margin:20px; padding:15px; background:#eee; color:black;">Spacing</div>`,
+    check:"padding"
+  },
+
+  { 
+    title:"Level 5 — Flexbox",
+    material:"Gunakan flexbox (<code>display: flex</code>) untuk mengatur layout.",
+    code:`<div style="display:flex; gap:10px;">
+  <div style="background:red; width:50px; height:50px;"></div>
+  <div style="background:blue; width:50px; height:50px;"></div>
+</div>`,
+    check:"display:flex"
+  }
+  ], 
+    js: [
+    {
+      title: "Level 1 — Console Log",
+      material: "console.log() digunakan untuk menampilkan output di console (biasanya di browser Developer Tools). Ini sangat penting untuk debugging.",
+      code: `console.log("Hello FairyCoding");`,
+      check: "console.log"
+    },
+    {
+      title: "Level 2 — Variabel",
+      material: "Gunakan let atau const untuk membuat variabel.",
+      code: `let name = "FairyCoder";
+console.log(name);`,
+      check: "let"
+    },
+    {
+      title: "Level 3 — If Else",
+      material: "Gunakan if...else untuk membuat kondisi dalam program.",
+      code: `let nilai = 80;
+
+if (nilai >= 75) {
+  console.log("Lulus");
+} else {
+  console.log("Tidak Lulus");
+}`,
+      check: "if"
+    },
+    {
+      title: "Level 4 — Function",
+      material: "Function berguna untuk membuat blok kode yang bisa dipanggil berulang kali.",
+      code: `function sapa(){
+  console.log("Halo FairyCoder");
+}
+
+sapa();`,
+      check: "function"
+    },
+    {
+      title: "Level 5 — Loop",
+      material: "Loop digunakan untuk mengulang kode. Contohnya for loop.",
+      code: `for(let i = 1; i <= 5; i++){
+  console.log("Loop ke-" + i);
+}`,
+      check: "for"
+    }
+  ],
+
+  python: [
+    {
+      title: "Level 1 — Print",
+      material: "print() digunakan untuk menampilkan output di Python.",
+      code: `print("Hello FairyCoding")`,
+      check: "print"
+    },
+    {
+      title: "Level 2 — Variabel",
+      material: "Variabel di Python tidak perlu deklarasi tipe data.",
+      code: `nama = "FairyCoder"
+print(nama)`,
+      check: "="
+    },
+    {
+      title: "Level 3 — If Else",
+      material: "Gunakan if, elif, dan else untuk membuat kondisi.",
+      code: `nilai = 85
+
+if nilai >= 75:
+    print("Lulus")
+else:
+    print("Tidak Lulus")`,
+      check: "if"
+    },
+    {
+      title: "Level 4 — Function",
+      material: "Function di Python dibuat dengan keyword def.",
+      code: `def sapa():
+    print("Halo FairyCoder")
+
+sapa()`,
+      check: "def"
+    },
+    {
+      title: "Level 5 — Loop",
+      material: "Gunakan for loop untuk perulangan.",
+      code: `for i in range(1,6):
+    print("Loop ke-", i)`,
+      check: "for"
+    }
+  ]
+
+};
+
+/* storage */
+let FC_DATA = JSON.parse(localStorage.getItem('fairyCodingData')) || {
+  html:{level:0,progress:0,xp:0}, css:{level:0,progress:0,xp:0}, js:{level:0,progress:0,xp:0}, python:{level:0,progress:0,xp:0}
+};
+function saveData(){ localStorage.setItem('fairyCodingData', JSON.stringify(FC_DATA)); }
+
+/* params */
+const params = new URLSearchParams(window.location.search);
+const course = params.get('course') || 'html';
+let level = Math.max(0, parseInt(params.get('level')) || FC_DATA[course]?.level || 0);
+
+/* helpers */
+function updateProgressInStorage(){
+  // store current level (number of completed levels)
+  FC_DATA[course].level = level;
+  FC_DATA[course].progress = Math.floor((level / TOTAL_LEVELS) * 100);
+  saveData();
+  renderProgressSummary();
+}
+
+function renderProgressSummary(){
+  const data = FC_DATA[course];
+  document.getElementById('progress-summary').innerText = `Progress: ${data.progress || 0}% — XP: ${data.xp || 0}`;
+}
+
+/* UI update */
+function updateLesson(){
+  const lesson = (lessons[course] && lessons[course][level]) ? lessons[course][level] : {title:"(No lesson)", material:"Tidak ada materi.", code:"", check:""};
+  document.getElementById('course-name').innerText = course.toUpperCase() + " Path";
+  document.getElementById('level-title').innerText = lesson.title || `Level ${level+1}`;
+  document.getElementById('material-content').innerText = lesson.material || '';
+  document.getElementById('code-example').innerText = lesson.code || '';
+  document.getElementById('nextBtn').disabled = (level >= TOTAL_LEVELS-1);
+  document.getElementById('prevBtn').disabled = (level <= 0);
+  updateProgressInStorage();
+}
+
+/* navigation */
+function nextLevel(){
+  if(level < TOTAL_LEVELS - 1){
+    level++;
+    updateLesson();
+  }
+}
+function prevLevel(){
+  if(level > 0){
+    level--;
+    updateLesson();
+  }
+}
+function goBack(){ window.location.href = 'course.html'; }
+function openPractice(){
+  // pass course and level to practice
+  window.location.href = `practice.html?course=${course}&level=${level}`;
+}
+
+/* init */
+updateLesson();
+</script>
+
+</body>
+</html>

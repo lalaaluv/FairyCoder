@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>FairyCoder – Course</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+    body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at top, #0d041e, #0b0418);
+  color: white;
+  overflow-x: hidden;
+  position: relative;
+}
+   /* NAVBAR */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: rgba(20, 10, 40, 0.8);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .logo span {
+      color: #b84cff;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+      color: white;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      transition: 0.3s;
+      color: white;
+    }
+
+    nav ul li a:hover {
+      color: #b84cff;
+    }
+
+    /* RESPONSIVE NAV */
+    @media(max-width: 768px){
+      nav{
+        padding: 20px 25px;
+      }
+      nav ul{
+        gap: 15px;
+      }
+    }
+
+/* ✨ LAPISAN BINTANG */
+.stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* LAYER 1 — bintang kecil banyak */
+.stars::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  box-shadow:
+    20px 40px white, 50px 120px white, 80px 200px white, 120px 300px white,
+    200px 150px white, 260px 400px white, 300px 80px white, 350px 500px white,
+    420px 200px white, 480px 380px white, 540px 90px white, 600px 430px white,
+    650px 250px white, 700px 100px white, 760px 350px white, 820px 180px white,
+    900px 420px white, 960px 70px white, 1020px 500px white, 1100px 140px white;
+  animation: twinkle 3s infinite alternate;
+}
+
+/* LAYER 2 — bintang sedang */
+.stars::after {
+  content: '';
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  opacity: 0.8;
+  box-shadow:
+    40px 300px white, 90px 150px white, 150px 500px white, 240px 200px white,
+    320px 450px white, 390px 120px white, 480px 300px white, 560px 80px white,
+    640px 400px white, 710px 220px white, 780px 500px white, 840px 160px white,
+    920px 350px white, 1000px 100px white, 1080px 470px white, 1150px 230px white;
+  animation: twinkle 4s infinite alternate;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.3; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.3); }
+}
+
+/* page styles */
+h1 { text-align:center; margin:30px 0 10px; }
+p.subtitle { text-align:center; color:#bfa6ff; margin-bottom:40px; }
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 20px;
+  @media (max-width: 480px) {
+  nav {
+    padding: 15px 18px;
+  }
+
+  nav ul {
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  .course-card {
+    padding: 18px;
+  }
+
+  .course-title {
+    font-size: 18px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}
+
+}
+
+.course-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid #b84cff;
+  border-radius: 16px;
+  padding: 20px;
+  transition: 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.course-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 0 20px #b84cff;
+}
+
+.course-icon { font-size:40px; }
+.course-title { font-size:20px; margin-top:10px; }
+.level { margin:10px 0; color:#d6c4ff; }
+
+.progress-bar {
+  background: #1a083b;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 14px;
+  margin-bottom: 10px;
+}
+.progress {
+  height:100%;
+  background: linear-gradient(90deg,#8f5bff,#d5b6ff);
+  width:0%;
+  transition: width 400ms ease;
+}
+
+button {
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:30px;
+  background:#b84cff;
+  box-shadow: 0 0 20px #b84cff;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+button:hover { opacity:0.9; }
+/* CARD ANIMATION */
+.course-card {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease forwards;
+}
+
+/* Delay animasi tiap card */
+.course-card:nth-child(1) { animation-delay: 0.1s; }
+.course-card:nth-child(2) { animation-delay: 0.2s; }
+.course-card:nth-child(3) { animation-delay: 0.3s; }
+.course-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer { text-align:center; margin:40px 0 10px; color:#b8a4ff; font-size:14px; }
+
+.small-xp { position:absolute; top:12px; right:12px; font-size:13px; color:#d6c4ff; }
+</style>
+</head>
+<body>
+  <div class="stars"></div>
+  
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🧚‍♀️ Fairy<span>Coder</span></div>
+  <ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="course.html">Course</a></li>
+    <li><a href="typing.html">Typing Arena</a></li>
+  </ul>
+</nav>
+
+  <h1> FairyCourse </h1>
+  <p class="subtitle">Choose your magic coding path</p>
+
+  <div class="container">
+    <div class="course-card" data-course="html">
+      <div class="small-xp" id="html-xp">XP: 0</div>
+      <div class="course-icon">🌐</div>
+      <div class="course-title">HTML</div>
+      <div class="level">Level 0 / 5</div>
+      <div class="progress-bar"><div class="progress"></div></div>
+      <button onclick="openCourse('html')">Start Learning</button>
+    </div>
+
+    <div class="course-card" data-course="css">
+      <div class="small-xp" id="css-xp">XP: 0</div>
+      <div class="course-icon">🎨</div>
+      <div class="course-title">CSS</div>
+      <div class="level">Level 0 / 5</div>
+      <div class="progress-bar"><div class="progress"></div></div>
+      <button onclick="openCourse('css')">Start Learning</button>
+    </div>
+
+    <div class="course-card" data-course="js">
+      <div class="small-xp" id="js-xp">XP: 0</div>
+      <div class="course-icon">⚡</div>
+      <div class="course-title">JavaScript</div>
+      <div class="level">Level 0 / 5</div>
+      <div class="progress-bar"><div class="progress"></div></div>
+      <button onclick="openCourse('js')">Start Learning</button>
+    </div>
+
+    <div class="course-card" data-course="python">
+      <div class="small-xp" id="python-xp">XP: 0</div>
+      <div class="course-icon">🐍</div>
+      <div class="course-title">Python</div>
+      <div class="level">Level 0 / 5</div>
+      <div class="progress-bar"><div class="progress"></div></div>
+      <button onclick="openCourse('python')">Start Learning</button>
+    </div>
+  </div>
+
+  <div class="footer">© 2025 lalaaluv - FairyCoder</div>
+
+<script>
+/* central storage */
+/* Total level (HTML/CSS/JS/Python = 5 level) */
+const TOTAL_LEVELS = 5;
+
+/* Ambil progres dari localStorage */
+let FC_DATA = JSON.parse(localStorage.getItem('fairyCodingData')) || {
+  html:   { level:0, progress:0, xp:0 },
+  css:    { level:0, progress:0, xp:0 },
+  js:     { level:0, progress:0, xp:0 },
+  python: { level:0, progress:0, xp:0 }
+};
+
+/* Simpan progres */
+function saveData(){
+  localStorage.setItem('fairyCodingData', JSON.stringify(FC_DATA));
+}
+
+/* Render semua kartu */
+document.querySelectorAll('.course-card').forEach(card => {
+  const course = card.dataset.course;
+  const data = FC_DATA[course];
+
+  // Level
+  card.querySelector('.level').innerText =
+    `Level ${data.level} / ${TOTAL_LEVELS}`;
+
+  // Progress bar
+  card.querySelector('.progress').style.width = data.progress + "%";
+
+  // XP
+  document.getElementById(course + "-xp").innerText = "XP: " + data.xp;
+});
+
+/* Ketika membuka course */
+function openCourse(course){
+  const level = FC_DATA[course].level;
+  window.location.href = `lesson.html?course=${course}&level=${level}`;
+}
+</script>
+</body>
+</html>

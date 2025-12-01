@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>FairyCoding – Practice</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg: radial-gradient(circle at top,#000000,#0b0418);
+      --card: rgba(255,255,255,0.05);
+      --accent: #b84cff;
+      --muted: #b8a4ff;
+      --good:#13d38e;
+      --bad:#ff5c7c;
+    }
+    html,body{height:100%;margin:0}
+    /* FORCE readable text color */
+    * { color: #fff !important; box-sizing:border-box; }
+    body { margin:0; font-family:'Segoe UI',sans-serif; background: var(--bg); padding:20px; }
+
+    .stars {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; overflow: hidden; z-index:-1;
+    }
+    .stars::before { content: ''; position:absolute; width:2px; height:2px; background:white;
+      box-shadow: 20px 40px white, 50px 120px white, 80px 200px white, 120px 300px white,
+                 200px 150px white, 260px 400px white, 300px 80px white, 350px 500px white,
+                 420px 200px white, 480px 380px white, 540px 90px white, 600px 430px white,
+                 650px 250px white, 700px 100px white, 760px 350px white, 820px 180px white,
+                 900px 420px white, 960px 70px white, 1020px 500px white, 1100px 140px white;
+      animation: twinkle 3s infinite alternate;
+    }
+    .stars::after { content: ''; position:absolute; width:3px; height:3px; background:white; opacity:0.8;
+      box-shadow: 40px 300px white, 90px 150px white, 150px 500px white, 240px 200px white,
+                 320px 450px white, 390px 120px white, 480px 300px white, 560px 80px white,
+                 640px 400px white, 710px 220px white, 780px 500px white, 840px 160px white,
+                 920px 350px white, 1000px 100px white, 1080px 470px white, 1150px 230px white;
+      animation: twinkle 4s infinite alternate;
+    }
+    @keyframes twinkle { 0% { opacity:0.3; transform:scale(1);} 100% { opacity:1; transform:scale(1.3);} }
+
+    h1{ text-align:center; margin-bottom:6px; font-size:20px; }
+    p.subtitle{ text-align:center; color:var(--muted); margin-bottom:12px; font-size:14px; }
+
+    /* layout */
+    .container{
+      max-width:1000px;
+      margin:auto;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    .editor-box,.output-box{
+      background:var(--card);
+      border:1px solid rgba(111,60,255,0.18);
+      border-radius:16px;
+      padding:15px;
+      min-height:300px;
+      box-shadow:0 6px 30px rgba(0,0,0,0.45);
+    }
+
+    label.small { display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+
+    textarea{
+      width:100%;
+      min-height:260px;
+      background:#120626;
+      color:#f7ecff !important;
+      border:none;
+      font-family:'Source Code Pro',monospace;
+      font-size:15px;
+      padding:12px;
+      border-radius:10px;
+      resize:vertical;
+      box-sizing:border-box;
+    }
+
+    .buttons{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+    button{
+      padding:10px 18px;border-radius:30px;border:none;background:var(--accent);
+      color:#000;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(184,76,255,0.18);
+    }
+    button.alt{background:transparent;border:1px solid #7442ff;color:#fff;box-shadow:none}
+    button.secondary{background:#5b2db8;color:#fff}
+    button:hover{transform:translateY(-3px);opacity:0.98}
+
+    #xp-display{text-align:center;margin-top:12px;color:#d6c4ff;font-weight:700;transition:transform .25s}
+    #output{border-radius:12px;height:100%;width:100%;border:none;display:block;background:#fff}
+    .hint{color:#cfc1ff;font-size:14px;margin-top:8px;min-height:42px}
+    footer{text-align:center;margin:40px 0 20px;color:var(--muted);font-size:14px}
+
+    /* show-solution box */
+    .solution-box{
+      background: rgba(255,255,255,0.03);
+      border:1px dashed rgba(184,76,255,0.12);
+      padding:10px;border-radius:10px;margin-top:12px;font-family: 'Source Code Pro', monospace;
+      display:none; white-space:pre-wrap; font-size:13px; color:#f2e9ff;
+    }
+
+    /* hint controls */
+    .hint-controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .hint-step { display:inline-block; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,0.03); font-size:13px; }
+
+    /* visual feedback */
+    .feedback {
+      margin-top:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      height:36px;
+      border-radius:10px;
+      font-weight:700;
+      font-size:15px;
+      transform:translateY(6px);
+      transition: all .3s ease;
+      opacity:0;
+      pointer-events:none;
+    }
+    .feedback.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .feedback.good { background: linear-gradient(90deg, rgba(19,211,142,0.12), rgba(19,211,142,0.06)); border:1px solid rgba(19,211,142,0.18); color:var(--good); box-shadow:0 6px 18px rgba(19,211,142,0.06); }
+    .feedback.bad { background: linear-gradient(90deg, rgba(255,92,124,0.08), rgba(255,92,124,0.03)); border:1px solid rgba(255,92,124,0.12); color:var(--bad); box-shadow:0 6px 18px rgba(255,92,124,0.05); }
+
+    .feedback .icon { font-size:18px; }
+
+    /* responsive: single column on mobile */
+    @media (max-width: 900px){
+      .container{grid-template-columns:1fr; padding:0 6px}
+      textarea{min-height:200px}
+      .editor-box,.output-box{min-height:260px}
+      button{padding:9px 12px}
+    }
+
+    /* tiny screens adjustments */
+    @media (max-width:480px){
+      body{padding:14px}
+      h1{font-size:18px}
+      .buttons{gap:8px}
+      button{padding:9px 12px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <h1>FairyCoder – Practice</h1>
+  <p class="subtitle" id="path-title">Level X – Path</p>
+
+  <div class="container">
+    <div class="editor-box">
+      <label class="small">Editor</label>
+      <textarea id="codeInput" placeholder="Ketik kode di sini..."></textarea>
+      <div class="hint" id="hint-text"></div>
+
+      <div class="hint-controls" style="margin-top:8px">
+        <div class="hint-step" id="hint-counter">Hint 0 / 0</div>
+        <button class="alt" id="hint-next" onclick="nextHint()">Next Hint</button>
+        <button class="alt" id="hint-reset" onclick="resetHints()">Reset Hints</button>
+      </div>
+
+      <div class="solution-box" id="solutionBox" aria-hidden="true"></div>
+    </div>
+
+    <div class="output-box">
+      <label class="small">Output Preview</label>
+      <iframe id="output"></iframe>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="runCode()">Run (Ctrl/Cmd + Enter)</button>
+    <button onclick="submitCode()">Submit (Ctrl/Cmd + S)</button>
+    <button onclick="resetCode()" class="alt">Reset</button>
+    <button onclick="toggleSolution()" class="secondary">Show Solution</button>
+    <button onclick="backToLesson()" class="alt">Back</button>
+  </div>
+
+  <div id="xp-display">XP: 0</div>
+
+  <footer>© 2025 lalaaluv - FairyCoder</footer>
+
+<script>
+/* --------- data & helpers --------- */
+const TOTAL_LEVELS = 5;
+
+/* challenges with hints & solution */
+const challenges = {
+  html: [
+    {
+      prompt: "Buat output dengan kode <h1>Selamat malam FairyCoder</h1>",
+      starter: `<!DOCTYPE html>
+<html>
+  <body>
+
+  </body>
+</html>`,
+      check: "<h1>selamatmalamfairycoder</h1>",
+      solution: `<!DOCTYPE html>
+<html>
+  <body>
+    <h1>Selamat malam FairyCoder</h1>
+  </body>
+</html>`,
+      hints: [
+        "Hint 1: Tag heading di HTML adalah <h1> sampai <h6>.",
+        "Hint 2: Tulis <h1>Selamat malam FairyCoder</h1> di dalam body.",
+        "Hint 3: Pastikan penulisan tag dibuka dan ditutup."
+      ]
+    },
+    {
+      prompt: "Tambahkan sebuah <p> dengan teks apa saja",
+      starter: `<!DOCTYPE html>
+<html>
+  <body>
+
+  </body>
+</html>`,
+      check: "<p",
+      solution: `<!DOCTYPE html>
+<html>
+  <body>
+    <p>Halo Fairy!</p>
+  </body>
+</html>`,
+      hints: [
+        "Hint 1: Gunakan tag <p> untuk paragraf.",
+        "Hint 2: Masukkan teks di antara <p> dan </p>."
+      ]
+    },
+    {
+      prompt: "Tambahkan gambar <img src=\"...\"> (boleh pakai placeholder)",
+      starter: `<!DOCTYPE html>
+<html>
+  <body>
+
+  </body>
+</html>`,
+      check: "<img",
+      solution: `<!DOCTYPE html>
+<html>
+  <body>
+    <img src="https://via.placeholder.com/150" alt="placeholder">
+  </body>
+</html>`,
+      hints: [
+        "Hint 1: Tag gambar adalah <img src=\"URL\">.",
+        "Hint 2: Gunakan https://via.placeholder.com/150 untuk placeholder."
+      ]
+    },
+    {
+      prompt: "Buat list tak berurutan <ul> dengan minimal 1 <li>",
+      starter: `<!DOCTYPE html>
+<html>
+  <body>
+
+  </body>
+</html>`,
+      check: "<ul",
+      solution: `<!DOCTYPE html>
+<html>
+  <body>
+    <ul><li>Item 1</li></ul>
+  </body>
+</html>`,
+      hints: [
+        "Hint 1: Gunakan tag <ul> untuk list tak berurutan.",
+        "Hint 2: Setiap item di list pakai <li>."
+      ]
+    },
+    {
+      prompt: "Buat form sederhana <form> dengan input dan button",
+      starter: `<!DOCTYPE html>
+<html>
+  <body>
+
+  </body>
+</html>`,
+      check: "<form",
+      solution: `<!DOCTYPE html>
+<html>
+  <body>
+    <form><input type="text"><button>Submit</button></form>
+  </body>
+</html>`,
+      hints: [
+        "Hint 1: Tag form adalah <form>...</form>.",
+        "Hint 2: Tambahkan <input type=\"text\"> dan <button>Submit</button> di dalamnya."
+      ]
+    }
+  ],
+
+  css: [
+    {
+      prompt: "Ubah warna teks menjadi hitam dengan CSS.",
+      starter: `<style>
+
+</style>
+<h1>Hello FairyCoder</h1>`,
+      check: ["color:black","color:#000","color:#000000"],
+      solution: `<style>
+h1 { color: black; }
+</style>
+<h1>Hello FairyCoder</h1>`,
+      hints: [
+        "Hint 1: Gunakan selector untuk h1, lalu property color.",
+        "Hint 2: Contoh: h1 { color: black; }"
+      ]
+    },
+    {
+      prompt: "Buat sebuah kotak <div> berukuran 100x100px dan warna pink.",
+      starter: `<style>
+/* css di sini */
+</style>
+
+<div class="box"></div>`,
+      check: ["width:100px","height:100px"],
+      solution: `<style>
+.box{width:100px;height:100px;background:pink;}
+</style>
+<div class="box"></div>`,
+      hints: [
+        "Hint 1: property width dan height untuk ukuran.",
+        "Hint 2: gunakan background atau background-color untuk warna."
+      ]
+    },
+    {
+      prompt: "Tambahkan border radius pada elemen agar menjadi bulat.",
+      starter: `<style>
+/* css di sini */
+</style>
+
+<div class="circle"></div>`,
+      check: "border-radius",
+      solution: `<style>
+.circle{width:100px;height:100px;background:pink;border-radius:50%;}
+</style>
+<div class="circle"></div>`,
+      hints: [
+        "Hint 1: border-radius: 50% membuat elemen menjadi bulat.",
+        "Hint 2: pastikan width & height sudah diatur."
+      ]
+    },
+    {
+      prompt: "Buat teks berada di tengah menggunakan text-align.",
+      starter: `<style>
+/* css */
+</style>
+
+<p>FairyCoding</p>`,
+      check: "text-align",
+      solution: `<style>
+p{ text-align:center; }
+</style>
+<p>FairyCoding</p>`,
+      hints: [
+        "Hint 1: property text-align:center;",
+        "Hint 2: terapkan ke selector yang sesuai (mis. p {})."
+      ]
+    },
+    {
+      prompt: "Ubah background halaman menjadi gradasi.",
+      starter: `<style>
+/* css */
+</style>`,
+      check: ["gradient","linear-gradient"],
+      solution: `<style>
+body{ background: linear-gradient(90deg,#ff9bd1,#8f5bff); }
+</style>`,
+      hints: [
+        "Hint 1: gunakan linear-gradient dalam background.",
+        "Hint 2: contoh: background: linear-gradient(90deg,#ff9bd1,#8f5bff);"
+      ]
+    }
+  ],
+
+  js: [
+    {
+      prompt: "Tampilkan teks 'Hello FairyCoding' di console",
+      starter: `// tulis kodemu di bawah ini\n`,
+      check: "console.log",
+      solution: `console.log("Hello FairyCoding");`,
+      hints: [
+        "Hint 1: Gunakan fungsi console.log()",
+        "Hint 2: Tulis teks di dalam tanda petik",
+        "Hint 3: Akhiri dengan titik koma"
+      ]
+    },
+    {
+      prompt: "Buat variabel bernama nama dengan isi 'FairyCoder'",
+      starter: `// tulis kodemu di bawah ini\n`,
+      check: "let",
+      solution: `let nama = "FairyCoder";
+console.log(nama);`,
+      hints: [
+        "Hint 1: Gunakan let atau const",
+        "Hint 2: Isi variabel dengan teks",
+        "Hint 3: Tampilkan dengan console.log()"
+      ]
+    },
+    {
+      prompt: "Jika nilai >= 75 tampilkan 'Lulus', else 'Tidak Lulus'",
+      starter: `// tulis kodemu di bawah ini\n`,
+      check: "if",
+      solution: `let nilai = 80;
+
+if(nilai >= 75){
+  console.log("Lulus");
+}else{
+  console.log("Tidak Lulus");
+}`,
+      hints: [
+        "Hint 1: Gunakan if",
+        "Hint 2: Bandingkan dengan >=",
+        "Hint 3: Tambahkan else"
+      ]
+    },
+    {
+      prompt: "Buat function sapa()",
+      starter: `// tulis kodemu di bawah ini\n`,
+      check: "function",
+      solution: `function sapa(){
+  console.log("Halo FairyCoder");
+}
+sapa();`,
+      hints: [
+        "Hint 1: Gunakan function",
+        "Hint 2: Beri nama sapa",
+        "Hint 3: Panggil di bawah"
+      ]
+    },
+    {
+      prompt: "Loop 1 sampai 5 dengan for",
+      starter: `// tulis kodemu di bawah ini\n`,
+      check: "for",
+      solution: `for(let i=1;i<=5;i++){
+  console.log("Loop ke-"+i);
+}`,
+      hints: [
+        "Hint 1: for(let i = ...)",
+        "Hint 2: Sampai 5",
+        "Hint 3: Tambahkan i++"
+      ]
+    }
+  ],
+
+  python: [
+    {
+      prompt: "Print 'Hello FairyCoding'",
+      starter: `# tulis di sini\n`,
+      check: "print",
+      solution: `print("Hello FairyCoding")`,
+      hints: [
+        "Hint: Gunakan fungsi print()"
+      ]
+    },
+    {
+      prompt: "Variabel nama dan tampilkan",
+      starter: `# tulis di sini\n`,
+      check: "=",
+      solution: `nama = "FairyCoder"
+print(nama)`,
+      hints: [
+        "Hint: Gunakan = untuk memberi nilai"
+      ]
+    },
+    {
+      prompt: "Jika nilai >= 75: Lulus",
+      starter: `# tulis di sini\n`,
+      check: "if",
+      solution: `nilai = 85
+if nilai >= 75:
+  print("Lulus")
+else:
+  print("Tidak Lulus")`,
+      hints: [
+        "Hint: Gunakan if tanpa kurung"
+      ]
+    },
+    {
+      prompt: "Function sapa()",
+      starter: `# tulis di sini\n`,
+      check: "def",
+      solution: `def sapa():
+  print("Halo FairyCoder")
+
+sapa()`,
+      hints: [
+        "Hint: Pakai def + indentasi"
+      ]
+    },
+    {
+      prompt: "For loop 1 sampai 5",
+      starter: `# tulis di sini\n`,
+      check: "for",
+      solution: `for i in range(1,6):
+  print("Loop ke-", i)`,
+      hints: [
+        "Hint: range(1,6)"
+      ]
+    }
+  ]
+};
+
+/* central storage */
+let FC_DATA = JSON.parse(localStorage.getItem('fairyCodingData')) || {
+  html:{level:0,xp:0},
+  css:{level:0,xp:0},
+  js:{level:0,xp:0},
+  python:{level:0,xp:0}
+};
+function saveData(){ localStorage.setItem('fairyCodingData', JSON.stringify(FC_DATA)); }
+
+/* params */
+const params = new URLSearchParams(window.location.search);
+const course = params.get('course') || 'html';
+let level = Math.max(0, parseInt(params.get('level')) || FC_DATA[course]?.level || 0);
+
+/* elements */
+const codeInput = document.getElementById('codeInput');
+const output = document.getElementById('output');
+const xpDisplay = document.getElementById('xp-display');
+const pathTitle = document.getElementById('path-title');
+const hintText = document.getElementById('hint-text');
+const solutionBox = document.getElementById('solutionBox');
+const feedbackEl = document.getElementById('feedback');
+const hintCounter = document.getElementById('hint-counter');
+
+let currentHints = [];
+let hintIndex = 0;
+
+/* Load challenge */
+function loadChallenge() {
+  const lesson = challenges[course][level];
+  if(!lesson) return alert("Level selesai!");
+
+  pathTitle.textContent = `${course.toUpperCase()} – Level ${level+1}`;
+  codeInput.value = lesson.starter;
+  hintText.innerHTML = lesson.prompt;
+  currentHints = lesson.hints;
+  hintIndex = 0;
+  hintCounter.textContent = `Hint 0 / ${currentHints.length}`;
+  solutionBox.style.display = 'none';
+  feedbackEl.className = 'feedback';
+}
+loadChallenge();
+
+/* run code */
+function runCode(){
+  if(course === "html" || course === "css"){
+    output.srcdoc = codeInput.value;
+  }
+  if(course === "js"){
+    try{ eval(codeInput.value); } catch(e){ console.error(e); }
+  }
+}
+
+/* check answer */
+function submitCode(){
+  const userCode = codeInput.value.toLowerCase();
+  const check = challenges[course][level].check;
+
+  let correct = false;
+  if(Array.isArray(check)){
+    correct = check.some(c => userCode.includes(c));
+  } else {
+    correct = userCode.includes(check);
+  }
+
+  if(correct){
+    showFeedback(true);
+    FC_DATA[course].level++;
+    FC_DATA[course].xp += 10;
+    saveData();
+    setTimeout(()=>{ location.reload(); },1000);
+  } else {
+    showFeedback(false);
+  }
+}
+
+function showFeedback(success){
+  feedbackEl.textContent = success ? "✅ Benar! +10 XP" : "❌ Belum tepat, coba lagi";
+  feedbackEl.className = `feedback show ${success ? 'good':'bad'}`;
+  xpDisplay.textContent = `XP: ${FC_DATA[course].xp}`;
+}
+
+/* hints */
+function nextHint(){
+  if(hintIndex < currentHints.length){
+    hintText.textContent = currentHints[hintIndex];
+    hintIndex++;
+    hintCounter.textContent = `Hint ${hintIndex} / ${currentHints.length}`;
+  }
+}
+
+function resetHints(){
+  hintIndex = 0;
+  hintText.textContent = challenges[course][level].prompt;
+  hintCounter.textContent = `Hint 0 / ${currentHints.length}`;
+}
+
+/* solution */
+function toggleSolution(){
+  if(solutionBox.style.display === "block"){
+    solutionBox.style.display = "none";
+  } else {
+    solutionBox.style.display = "block";
+    solutionBox.textContent = challenges[course][level].solution;
+  }
+}
+
+/* reset code */
+function resetCode(){
+  codeInput.value = challenges[course][level].starter;
+}
+
+/* back */
+function backToLesson(){
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
